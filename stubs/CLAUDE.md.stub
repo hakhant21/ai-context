@@ -1,0 +1,24 @@
+# CLAUDE.md
+
+Read in this order before refactoring:
+
+1. `.ai/generated/manifest.json` — freshness, PHP/Laravel versions
+2. `.ai/generated/routes.md` — the HTTP surface
+3. `.ai/generated/classes.json` and `.ai/generated/models.json` — structure
+4. `.ai/docs/architecture.md` — human notes (may be stale; context files win)
+5. `.ai/docs/refactor-guide.md` — the workflow below
+
+Refactor workflow:
+
+```bash
+php artisan ai:baseline work --force   # snapshot
+# ... make changes ...
+php artisan ai:diff work --report      # what changed
+php artisan ai:cross-ref work --report # dangling refs / untested changes
+php artisan ai:fix work                # dry-run suggested fixes
+php artisan ai:fix work --apply        # apply + lint gate
+vendor/bin/phpunit
+php artisan ai:context                 # refresh context, commit it
+```
+
+Never edit `storage/` or `bootstrap/cache/`. Never invent classes — check `classes.json` first.

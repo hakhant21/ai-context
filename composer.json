@@ -1,0 +1,45 @@
+{
+    "name": "hakhant/laravel-ai-context",
+    "description": "Machine-readable codebase context for AI assistants, with safe-refactor tooling for Laravel projects.",
+    "type": "library",
+    "license": "MIT",
+    "version": "v1.0.0",
+    "require": {
+        "php": "^8.2",
+        "illuminate/console": "^11.0|^12.0",
+        "illuminate/support": "^11.0|^12.0",
+        "illuminate/filesystem": "^11.0|^12.0",
+        "symfony/process": "^6.0|^7.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^9.0|^10.0",
+        "phpunit/phpunit": "^10.5|^11.0",
+        "laravel/pint": "^1.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Hakhant\\AiContext\\": "src/",
+            "Hakhant\\AiContext\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "vendor/bin/phpunit",
+        "lint": "pint --test",
+        "format": "pint"
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Hakhant\\AiContext\\AiContextServiceProvider"
+            ],
+            "aliases": {
+                "AiContext": "Hakhant\\AiContext\\Facades\\AiContext"
+            }
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

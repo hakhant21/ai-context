@@ -1,0 +1,48 @@
+name: ai-context
+description: Generate, check, or diff machine-readable AI context for a Laravel project
+
+inputs:
+  mode:
+    description: "One of: refresh, check, diff"
+    required: true
+  baseline:
+    description: Baseline name for diff mode
+    required: false
+    default: main-current
+  strict:
+    description: Comma-separated strict sections for diff mode
+    required: false
+    default: ""
+  php-version:
+    description: PHP version to set up
+    required: false
+    default: "8.3"
+
+runs:
+  using: composite
+  steps:
+    - name: Setup PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: ${{ inputs.php-version }}
+        tools: composer:v2
+        coverage: none
+
+    - name: Install dependencies
+      shell: bash
+      run: composer install --no-interaction --prefer-dist
+
+    - name: Generate context
+      if: inputs.mode == 'refresh' || inputs.mode == 'check' || inputs.mode == 'diff'
+      shell: bash
+      run: php artisan ai:context
+
+    - name: Check context is current
+      if: inputs.mode == 'check'
+      shell: bash
+      run: php artisan ai:context --check
+
+    - name: Diff against baseline
+      if: inputs.mode == 'diff'
+      shell: bash
+      run: php artisan ai:diff "${{ inputs.baseline }}" --strict="${{ inputs.strict }}" --report

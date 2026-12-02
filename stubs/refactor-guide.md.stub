@@ -1,0 +1,39 @@
+# Refactor Guide
+
+## Context
+
+- Read `.ai/generated/` first. Regenerate with `php artisan ai:context`.
+- Baselines live in `.ai/baselines/`.
+
+## Ground Rules
+
+- Never change behavior without a failing test first.
+- Small commits, one logical change each.
+- Keep public signatures stable unless the task says otherwise.
+
+## Refactoring Phases
+
+1. Read context, write down what will change.
+2. Establish baseline: `php artisan ai:baseline <name> --force`.
+3. Make the change in the smallest safe steps.
+4. Verify: `php artisan ai:diff <name> --report` and `php artisan ai:cross-ref <name> --report`.
+5. Fix references: `php artisan ai:fix <name>` (dry-run), then `--apply`.
+6. Finish only when the Definition of Done passes.
+
+## Laravel Patterns
+
+- Prefer form requests, policies, actions/jobs, Eloquent API resources.
+- Queue anything slow; dispatch events for side effects.
+
+## Forbidden
+
+- No edits to `bootstrap/cache/`, `storage/`, or vendor code.
+- No silent signature changes on public methods.
+- No `ai:fix --apply` without a clean dry-run first.
+
+## Definition of Done
+
+- [ ] `php artisan ai:diff <name>` exits 0 (or allowed via `--allow-change`)
+- [ ] `ai:cross-ref` shows no dangling references
+- [ ] Tests pass; touched behavior has test coverage
+- [ ] `php artisan ai:context --check` exits 0

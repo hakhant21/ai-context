@@ -1,0 +1,3 @@
+# AGENTS.md
+
+Machine-readable codebase context is in `.ai/generated/` (see `manifest.json` for freshness). Regenerate with `php artisan ai:context`; diff against a baseline with `php artisan ai:diff <name> --report`; fix dangling references with `php artisan ai:fix <name>`. Always consult `.ai/generated/classes.json` before renaming or referencing classes.

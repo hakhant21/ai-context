@@ -1,0 +1,9 @@
+/vendor/
+/.phpunit.cache/
+/.phpunit.result.cache
+/composer.lock
+/.ai/baselines/
+/.idea/
+/.vscode/
+.DS_Store
+/.phpunit.cache

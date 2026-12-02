@@ -1,0 +1,44 @@
+# Architecture
+
+Machine-readable context lives in `.ai/generated/` — regenerate it with `php artisan ai:context`. Trust those files over this document when they disagree.
+
+## Stack
+
+- PHP 8.2+, Laravel 11/12
+- (fill in: frontend, queue driver, cache, search, ...)
+
+## High-level map
+
+| Area | Path | Notes |
+| --- | --- | --- |
+| HTTP | `routes/`, `app/Http/` | |
+| Domain | `app/` | |
+| Jobs | `app/Jobs/` | |
+| Events | `app/Events/`, `app/Listeners/` | |
+| Data | `app/Models/`, `database/` | |
+
+## Module boundaries
+
+| Module | Owns | Must not touch |
+| --- | --- | --- |
+| | | |
+
+## Request lifecycle
+
+1. (describe the actual pipeline: middleware, controllers, services)
+
+## Intentional weirdness
+
+- (list anything unusual that looks like a bug but is not)
+
+## Do NOT assume
+
+- (list things that look standard but are overridden here)
+
+## Known differences from upstream
+
+- (forks of packages, patched vendors, divergent conventions)
+
+## Machine-readable context pointer
+
+See `.ai/generated/` — `routes.json`, `classes.json`, `models.json`, `jobs.json`, `events.json`, `tree.txt`, `tree-hashes.json`.

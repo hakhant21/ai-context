@@ -1,0 +1,3 @@
+# Copilot instructions
+
+This project ships machine-readable context in `.ai/generated/` (regenerate with `php artisan ai:context`). Consult `classes.json`, `models.json`, and `routes.md` before proposing structural changes; run `php artisan ai:diff` and `php artisan ai:fix` against a baseline when renaming or moving code. Never edit `storage/` or `bootstrap/cache/`.

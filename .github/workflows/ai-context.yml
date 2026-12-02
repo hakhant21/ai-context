@@ -1,0 +1,94 @@
+name: ai-context
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  drift:
+    name: Context drift check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check generated context is current
+        uses: ./.github/actions/ai-context
+        with:
+          mode: check
+
+  refactor-guard:
+    name: Refactor guard
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Restore baseline from base branch
+        shell: bash
+        run: |
+          git fetch origin "${{ github.base_ref }}"
+          if git cat-file -e "origin/${{ github.base_ref }}:.ai/baselines/main-current/manifest.json" 2>/dev/null; then
+            git checkout "origin/${{ github.base_ref }}" -- .ai/baselines/main-current
+            echo "Restored baseline from base branch."
+          else
+            echo "No baseline on base branch; creating one."
+            composer install --no-interaction --prefer-dist
+            php artisan ai:baseline main-current --force
+          fi
+
+      - name: Diff against baseline
+        uses: ./.github/actions/ai-context
+        with:
+          mode: diff
+          baseline: main-current
+
+      - name: Cross-reference
+        shell: bash
+        run: |
+          php artisan ai:cross-ref main-current --report
+          if php artisan ai:cross-ref main-current --report | grep -q "❌ Dangling references"; then
+            echo "::error::Dangling references detected"
+            exit 1
+          fi
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-context-reports
+          path: |
+            .ai/baselines/main-current/diff-report.md
+            .ai/baselines/main-current/cross-ref.md
+          if-no-files-found: ignore
+
+  refresh-baseline:
+    name: Refresh baseline
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate context
+        uses: ./.github/actions/ai-context
+        with:
+          mode: refresh
+
+      - name: Refresh baseline
+        shell: bash
+        run: php artisan ai:baseline main-current --force
+
+      - name: Commit updated context
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .ai/
+          git commit -m "chore: refresh AI context baseline [skip ci]" || exit 0
+          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main

@@ -1,0 +1,22 @@
+# Testing
+
+## Commands
+
+```bash
+composer install
+php artisan ai:context          # refresh machine-readable context
+php artisan ai:context --check  # verify context is up to date
+php artisan ai:baseline main-current --force
+php artisan ai:diff main-current --report
+php artisan ai:cross-ref main-current --report
+php artisan ai:fix main-current             # dry-run
+php artisan ai:fix main-current --apply     # apply after review
+vendor/bin/phpunit
+```
+
+## Rules for refactors
+
+- A refactor changes structure, never behavior: no red test may turn green for the wrong reason, and no green test may be deleted to make the suite pass.
+- Any changed public API must have its test updated in the same commit.
+- If `ai:cross-ref` reports dangling references, resolve them before merging.
+- Regenerate `.ai/generated/` as the last commit step: `php artisan ai:context`.

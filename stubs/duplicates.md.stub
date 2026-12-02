@@ -1,0 +1,8 @@
+# Duplicates
+
+| ID | Location A | Location B | Type | Status | Target |
+| --- | --- | --- | --- | --- | --- |
+| DUP-001 | | | | open | |
+| DUP-002 | | | | open | |
+
+Status: open | consolidating | resolved. Target: which location survives.

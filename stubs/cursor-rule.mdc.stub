@@ -1,0 +1,13 @@
+---
+description: AI context workflow for this Laravel project
+globs:
+alwaysApply: true
+---
+
+# AI Context Rules
+
+- Before editing code, check `.ai/generated/classes.json` and `.ai/generated/routes.md` — they are the source of truth for structure.
+- After finishing edits, run `php artisan ai:context` and commit `.ai/generated/`.
+- Never touch `storage/` or `bootstrap/cache/`.
+- When renaming classes, run `php artisan ai:fix <baseline> --apply` instead of hand-editing imports.
+- See `.ai/docs/refactor-guide.md` for the full workflow.
