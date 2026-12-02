@@ -102,6 +102,18 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if [[ ! -d .ai ]]; then
+            echo "No generated AI context found; nothing to commit."
+            exit 0
+          fi
+
           git add .ai/
-          git commit -m "chore: refresh AI context baseline [skip ci]" || exit 0
+
+          if git diff --cached --quiet; then
+            echo "AI context is already up to date."
+            exit 0
+          fi
+
+          git commit -m "chore: refresh AI context baseline [skip ci]"
           git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
