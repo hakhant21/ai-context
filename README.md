@@ -1,6 +1,6 @@
 # laravel-ai-context
 
-Machine-readable codebase context for AI assistants, plus deterministic safe-refactor tooling for Laravel projects. No LLM in the runtime path — every command is fully deterministic.
+Machine-readable codebase context for AI assistants, plus deterministic safe-refactor tooling for Laravel projects. No LLM in the runtime path every command is fully deterministic.
 
 ## Install
 
