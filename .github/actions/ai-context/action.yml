@@ -35,14 +35,29 @@ runs:
     - name: Generate context
       if: inputs.mode == 'refresh' || inputs.mode == 'check' || inputs.mode == 'diff'
       shell: bash
-      run: php artisan ai:context
+      run: |
+        if [[ ! -f artisan ]]; then
+          echo "No artisan entry point; skipping Laravel context generation."
+          exit 0
+        fi
+        php artisan ai:context
 
     - name: Check context is current
       if: inputs.mode == 'check'
       shell: bash
-      run: php artisan ai:context --check
+      run: |
+        if [[ ! -f artisan ]]; then
+          echo "No artisan entry point; skipping Laravel context check."
+          exit 0
+        fi
+        php artisan ai:context --check
 
     - name: Diff against baseline
       if: inputs.mode == 'diff'
       shell: bash
-      run: php artisan ai:diff "${{ inputs.baseline }}" --strict="${{ inputs.strict }}" --report
+      run: |
+        if [[ ! -f artisan ]]; then
+          echo "No artisan entry point; skipping Laravel context diff."
+          exit 0
+        fi
+        php artisan ai:diff "${{ inputs.baseline }}" --strict="${{ inputs.strict }}" --report
