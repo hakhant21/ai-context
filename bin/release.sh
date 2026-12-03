@@ -14,8 +14,12 @@
 #   bin/release.sh patch --no-push # tag locally, do not push
 #   bin/release.sh patch --skip-tests
 #   bin/release.sh patch --dry-run
+#   bin/release.sh patch --no-packagist  # never prompt for a Packagist update
 #
-# Environment (optional, for triggering a Packagist refresh):
+# After pushing, the script asks whether to trigger a Packagist update and,
+# if so, prompts for your username and API token (token is hidden, not echoed).
+# Press Enter on the token prompt to skip. You can also supply them up front:
+#
 #   PACKAGIST_USERNAME=your-packagist-user
 #   PACKAGIST_API_TOKEN=your-api-token
 #   PACKAGIST_REPOSITORY=https://github.com/hakhant21/ai-context
@@ -29,6 +33,7 @@ message=""
 push=1
 tests=1
 dry_run=0
+packagist=1
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -36,8 +41,9 @@ while [[ $# -gt 0 ]]; do
     -m|--message) message="$2"; shift 2 ;;
     --no-push) push=0; shift ;;
     --skip-tests) tests=0; shift ;;
+    --no-packagist) packagist=0; shift ;;
     --dry-run) dry_run=1; shift ;;
-    -h|--help) sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     v[0-9]*|[0-9]*) bump="$1"; shift ;;
     *) echo "Unknown argument: $1" >&2; exit 1 ;;
   esac
@@ -126,16 +132,42 @@ else
 fi
 
 # --- optional Packagist refresh ---------------------------------------------
-if [[ $push -eq 1 && $dry_run -eq 0 && -n "${PACKAGIST_API_TOKEN:-}" ]]; then
+if [[ $push -eq 1 && $dry_run -eq 0 && $packagist -eq 1 ]]; then
   repo="${PACKAGIST_REPOSITORY:-$REPO_URL_DEFAULT}"
-  user="${PACKAGIST_USERNAME:-hakhant}"
-  echo "Requesting Packagist update for $repo ..."
-  curl -fsS -X POST \
-    "https://packagist.org/api/update-package?username=${user}&apiToken=${PACKAGIST_API_TOKEN}" \
-    -H "Content-Type: application/json" \
-    -d "{\"repository\":\"${repo}\"}" >/dev/null \
-    && echo "Packagist update requested." \
-    || echo "Packagist request failed; update the package manually at https://packagist.org/packages/hakhant/laravel-ai-context"
+  user="${PACKAGIST_USERNAME:-}"
+  token="${PACKAGIST_API_TOKEN:-}"
+
+  if [[ -z "$token" && -t 0 ]]; then
+    echo
+    read -r -p "Trigger a Packagist update now? [Y/n] " answer
+    case "${answer:-Y}" in
+      [yY]|[yY][eE][sS])
+        if [[ -z "$user" ]]; then
+          read -r -p "Packagist username [hakhant]: " user
+          user="${user:-hakhant21}"
+        fi
+        read -r -s -p "Packagist API token (hidden, Enter to skip): " token
+        echo
+        ;;
+      *)
+        token=""
+        ;;
+    esac
+  fi
+
+  if [[ -n "$token" ]]; then
+    echo "Requesting Packagist update for $repo ..."
+    if curl -fsS -X POST \
+      "https://packagist.org/api/update-package?username=${user:-hakhant21}&apiToken=${token}" \
+      -H "Content-Type: application/json" \
+      -d "{\"repository\":\"${repo}\"}" >/dev/null; then
+      echo "Packagist update requested."
+    else
+      echo "Packagist request failed; update the package manually at https://packagist.org/packages/hakhant/laravel-ai-context"
+    fi
+  else
+    echo "Skipping the Packagist API call (no token). Packagist still picks up the pushed tag automatically."
+  fi
 fi
 
 echo
