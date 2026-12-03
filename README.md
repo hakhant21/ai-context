@@ -4,8 +4,10 @@ Machine-readable codebase context for AI assistants, plus deterministic safe-ref
 
 ## Install
 
+This is a development tool. Install it with `--dev` so it is not pulled into production:
+
 ```bash
-composer require hakhant/laravel-ai-context
+composer require --dev hakhant/laravel-ai-context
 php artisan vendor:publish --tag=ai-context-config
 php artisan vendor:publish --tag=ai-context-docs       # .ai/docs/*
 php artisan vendor:publish --tag=ai-context-assistants # CLAUDE.md, AGENTS.md, cursor rule, copilot instructions
